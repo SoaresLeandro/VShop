@@ -25,5 +25,8 @@ public class ProductViewModel
     public string? CategoryName { get; set; }
     [DisplayName("Categoria")]
     [Required(ErrorMessage = "A Categoria é obrigatória")]
+
+    [Range(1, 100)]
+    public int Quantity { get; set; } = 1;
     public int CategoryId { get; set; }
 }

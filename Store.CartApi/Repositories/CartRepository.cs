@@ -59,7 +59,7 @@ public class CartRepository : ICartRepository
     private async Task UpdateQuantityAndItems(CartDTO cartDto, Cart cart, CartHeader cartHeader)
     {
         //Se CartHeader não é null, verifica se CartItems possuem o mesmo produto
-        var cartDetail = await _appDbContext.CartItems.AsNoTracking()
+        var cartDetail = await _appDbContext.CartItems
                                                       .FirstOrDefaultAsync(p =>
                                                       p.ProductId == cartDto.CartItems.FirstOrDefault().ProductId
                                                       && p.CartHeaderId == cartHeader.Id);
@@ -67,20 +67,22 @@ public class CartRepository : ICartRepository
         if(cartDetail is null)
         {
             //Cria o CartItems
-            cart.CartItems.FirstOrDefault().CartHeaderId = cartHeader.Id;
-            cart.CartItems.FirstOrDefault().Product = null;
-            _appDbContext.CartItems.Add(cart.CartItems.FirstOrDefault());
+            var cartItem = cart.CartItems.FirstOrDefault();
+            cartItem.CartHeaderId = cartHeader.Id;
+
+            cartItem.ProductId = cartItem.Product.Id;
+            cartItem.Product = null;
+
+            _appDbContext.CartItems.Add(cartItem);
             await _appDbContext.SaveChangesAsync();
         }
         else
         {
             //Atualiza a quantidade e o CartItems
-            cart.CartItems.FirstOrDefault().Product = null;
-            cart.CartItems.FirstOrDefault().Quantity += cartDetail.Quantity;
-            cart.CartItems.FirstOrDefault().Id = cartDetail.Id;
-            cart.CartItems.FirstOrDefault().CartHeaderId = cartDetail.CartHeaderId;
+            var cartItem = cart.CartItems.FirstOrDefault();
+            cartDetail.Quantity += cartItem.Quantity;
             
-            _appDbContext.CartItems.Update(cart.CartItems.FirstOrDefault());
+            _appDbContext.CartItems.Update(cartDetail);
             await _appDbContext.SaveChangesAsync();
         }
     }
@@ -91,10 +93,13 @@ public class CartRepository : ICartRepository
 
         await _appDbContext.SaveChangesAsync();
 
-        cart.CartItems.FirstOrDefault().CartHeaderId = cart.CartHeader.Id;
-        cart.CartItems.FirstOrDefault().Product = null;
+        var cartItem = cart.CartItems.FirstOrDefault();
+        cartItem.CartHeaderId = cart.CartHeader.Id;
 
-        _appDbContext.CartItems.Add(cart.CartItems.FirstOrDefault());
+        cartItem.ProductId = cartItem.Product.Id;
+        cartItem.Product = null;
+
+        _appDbContext.CartItems.Add(cartItem);
 
         await _appDbContext.SaveChangesAsync();
     }
@@ -150,6 +155,7 @@ public class CartRepository : ICartRepository
                                                      .Count();
 
             _appDbContext.CartItems.Remove(cartItem);
+            _appDbContext.SaveChangesAsync();
 
             if (total == 1)
             {
@@ -157,12 +163,12 @@ public class CartRepository : ICartRepository
                     c.Id == cartItem.CartHeaderId);
 
                 _appDbContext.CartHeaders.Remove(cartHeaderRemove);
-            }
-
-            _appDbContext.SaveChangesAsync();
+                _appDbContext.SaveChangesAsync();
+            }            
 
             return true;
-        } catch (Exception ex) 
+        } 
+        catch (Exception ex) 
         {
             return false;
         }

@@ -11,7 +11,6 @@ public class CartItemProfile
         {
             Id = cartItem.Id,
             CartHeaderId = cartItem.CartHeaderId,
-            CartHeader = CartHeaderProfile.MappingCartHeaderToCartHeaderDTO(cartItem.CartHeader),
             ProductId = cartItem.ProductId,
             Product = ProductProfile.MappingProductToProductDTO(cartItem.Product),
             Quantity = cartItem.Quantity
@@ -24,7 +23,6 @@ public class CartItemProfile
         {
             Id = cartItemDTO.Id,
             CartHeaderId = cartItemDTO.CartHeaderId,
-            CartHeader = CartHeaderProfile.MappingCartHeaderDTOToCartHeader(cartItemDTO.CartHeader),
             ProductId = cartItemDTO.ProductId,
             Product = ProductProfile.MappingProductDTOToProduct(cartItemDTO.Product),
             Quantity = cartItemDTO.Quantity

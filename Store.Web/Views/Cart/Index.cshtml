@@ -1,0 +1,77 @@
+﻿@model CartViewModel
+
+<div class="container p-4" style="background-color: #444; box-shadow: 0 6px 12px rgba(125,125,125,.15);">
+    <div class="row">
+        <div class="col-6">
+            <p class="text-white"><i class="fas fa-shopping-cart"></i> Shopping Cart</p>
+        </div>
+        <div class="col-6">
+            <btn class="btn btn-primary btn-lg" style="float: right"> <i class="fas fa-arrow-right"></i> Continue Shopping</btn>
+        </div>
+    </div>
+    @if (Model.CartHeader is not null && Model.CartItems.Count() > 0)
+    {
+        <form method="post">
+            <div class="row mt-4">
+                <ul class="list-group">
+                    <li class="list-group-item">
+                        <div class="row p-1 mt-2">
+                            <div class="col-6">Product</div>
+                            <div class="col-4">Price</div>
+                            <div class="col-1">Quantity</div>
+                            <div class="col-1"></div>
+                        </div>
+                        @foreach (var item in Model.CartItems)
+                        {
+                            <div class="row p-2 m-2">
+                                <div class="col-6">
+                                    <h5>@item.Product.Name</h5>
+                                    <div style="font-size: 12px;">
+                                        @Html.Raw(item.Product.Description)
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <span>
+                                        @string.Format("{0:c}", @item.Product.Price)
+                                    </span>
+                                </div>
+                                <div class="col-1">
+                                    <span>
+                                        @string.Format("{0:c}", @item.Quantity)
+                                    </span>
+                                </div>
+                                <div class="col-1">
+                                    <a asp-action="RemoveItem" asp-route-id="@item.Id" class="btn btn-outline-black">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    </li>
+                </ul>
+            </div>
+            <div class="row p-2 mt-2 bg-white">
+                <div class="col-10" style="text-align: right;">
+                    <p>Added items?</p>
+                </div>
+                <div class="col-2">
+                    <button class="btn btn-outline-dark">Update cart</button>
+                </div>
+            </div>
+            <div class="row mt-2 p-2 bg-white">
+                <div class="col-10" style="text-align: right">
+                    Total @string.Format("{0:C}", Model.CartHeader.TotalAmount)
+                </div>
+                <div class="col-2">
+                    <button class="btn btn-success btn-lg">Checkout</button>
+                </div>
+            </div>
+        </form>
+    }
+    else
+    {
+        <div>
+            <p>Cart Empty!!! Shopping NOW...</p>
+        </div>
+    }
+</div>

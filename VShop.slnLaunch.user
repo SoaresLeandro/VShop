@@ -13,6 +13,10 @@
       {
         "Path": "Store.IdentityServer\\Store.IdentityServer.csproj",
         "Action": "Start"
+      },
+      {
+        "Path": "Store.CartApi\\Store.CartApi.csproj",
+        "Action": "Start"
       }
     ]
   }

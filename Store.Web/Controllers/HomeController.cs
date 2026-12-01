@@ -10,10 +10,12 @@ namespace Store.Web.Controllers;
 public class HomeController : Controller
 {
     private readonly IProductService _productService;
+    private readonly ICartService _cartService;
 
-    public HomeController(IProductService productService)
+    public HomeController(IProductService productService, ICartService cartService)
     {
         _productService = productService;
+        _cartService = cartService;
     }
 
     //[Authorize]
@@ -26,13 +28,50 @@ public class HomeController : Controller
         return View(products);
     }
 
+    [HttpGet]
+    [Authorize]
     public async Task<IActionResult> ProductDetails(int id)
     {
-        var product = await _productService.GetProductById(id, string.Empty);
+        var token = await HttpContext.GetTokenAsync("access_token");
+
+        var product = await _productService.GetProductById(id, token);
 
         if (product is null) return View("Error");
 
         return View(product);
+    }
+
+    [HttpPost]
+    [ActionName("ProductDetails")]
+    [Authorize]
+    public async Task<IActionResult> ProductDetails(ProductViewModel productViewModel)
+    {
+        var token = await HttpContext.GetTokenAsync("access_token");
+
+        CartViewModel cartViewModel = new ()
+        {
+            CartHeader = new ()
+            {
+                UserId = User.Claims.Where(u => u.Type == "sub")?.FirstOrDefault()?.Value
+            }
+        };
+
+        CartItemViewModel cartItemViewModel = new()
+        {
+            Quantity = productViewModel.Quantity,
+            ProductId = productViewModel.Id,
+            Product = await _productService.GetProductById(productViewModel.Id, token)
+        };
+
+        List<CartItemViewModel> cartItensViewModel = new List<CartItemViewModel>();
+        cartItensViewModel.Add(cartItemViewModel);
+        cartViewModel.CartItems = cartItensViewModel;
+
+        var retorno = await _cartService.AddItemToCartAsync(cartViewModel, token);
+
+        if (retorno is null) return View(productViewModel);
+
+        return RedirectToAction(nameof(Index));
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

@@ -45,10 +45,10 @@ namespace Store.CartApi.Controllers
             return Ok(cartDTOAdd);
         }
 
-        [HttpPost("deletecart/{id}")]
-        public async Task<ActionResult<bool>> DeleteCart(int id)
+        [HttpDelete("deletecart/{cartId}")]
+        public async Task<ActionResult<bool>> DeleteCart(int cartId)
         {
-            bool removed = await _cartRepository.DeleteItemCartAsync(id);
+            bool removed = await _cartRepository.DeleteItemCartAsync(cartId);
 
             if (!removed) return BadRequest();
 
