@@ -106,14 +106,24 @@ public class CartService : ICartService
         throw new NotImplementedException();
     }    
 
-    public Task<bool> ApplyCuponAsyn(CartViewModel cartViewModel, string cuponCode, string token)
+    public async Task<bool> ApplyCuponAsync(CartViewModel cartViewModel, string token)
     {
-        throw new NotImplementedException();
+        var client = _httpClientFactory.CreateClient("CartApi");
+
+        PutTokenInHeaderAuthorization(token, client);
+
+        using(var response = await client.PostAsJsonAsync($"{apiEndpoint}/applycoupon/", cartViewModel))
+            return response.IsSuccessStatusCode;
     }
 
-    public Task<bool> RemoveCuponAsync(string userId, string token)
+    public async Task<bool> RemoveCuponAsync(string userId, string token)
     {
-        throw new NotImplementedException();
+        var client = _httpClientFactory.CreateClient("CartApi");
+
+        PutTokenInHeaderAuthorization(token, client);
+
+        using (var response = await client.DeleteAsync($"{apiEndpoint}/deletecoupon/{userId}"))
+            return response.IsSuccessStatusCode;
     }
 
     public Task<CartViewModel> CheckoutAsync(CartHeaderViewModel cartHeaderViewModel, string token)

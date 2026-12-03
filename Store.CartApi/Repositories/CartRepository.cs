@@ -174,13 +174,41 @@ public class CartRepository : ICartRepository
         }
     }
 
-    public Task<bool> ApplyCuponAsync(string userId, string cuponCode)
+    public async Task<bool> ApplyCuponAsync(string userId, string cuponCode)
     {
-        throw new NotImplementedException();
+        var cartHeaderApplyDiscount = await _appDbContext.CartHeaders.FirstOrDefaultAsync(c => 
+            c.UserId == userId);
+
+        if(cartHeaderApplyDiscount is not null)
+        {
+            cartHeaderApplyDiscount.CuponCode = cuponCode;
+
+            _appDbContext.CartHeaders.Update(cartHeaderApplyDiscount);
+
+            await _appDbContext.SaveChangesAsync();
+
+            return true;
+        }
+
+        return false;
     }
 
-    public Task<bool> DeleteCuponAsync(string userId)
+    public async Task<bool> DeleteCuponAsync(string userId)
     {
-        throw new NotImplementedException();
+        var cartHeaderDeleteDiscount = await _appDbContext.CartHeaders.FirstOrDefaultAsync(c =>
+            c.UserId == userId);
+
+        if (cartHeaderDeleteDiscount is not null)
+        {
+            cartHeaderDeleteDiscount.CuponCode = string.Empty;
+
+            _appDbContext.CartHeaders.Update(cartHeaderDeleteDiscount);
+
+            await _appDbContext.SaveChangesAsync();
+
+            return true;
+        }
+
+        return false;
     }
 }

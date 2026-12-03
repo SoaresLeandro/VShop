@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<ICouponService, CouponService>();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -20,6 +21,11 @@ builder.Services.AddHttpClient("ProductApi", c =>
 builder.Services.AddHttpClient("CartApi", c =>
 {
     c.BaseAddress = new Uri(builder.Configuration["ServiceUri:CartApi"]);
+});
+
+builder.Services.AddHttpClient("DiscountApi", c =>
+{
+    c.BaseAddress = new Uri(builder.Configuration["ServiceUri:DiscountApi"]);
 });
 
 builder.Services.AddAuthentication(options =>

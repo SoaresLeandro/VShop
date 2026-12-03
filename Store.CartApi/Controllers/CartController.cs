@@ -54,5 +54,26 @@ namespace Store.CartApi.Controllers
 
             return Ok();
         }
+
+        [HttpPost("applycoupon")]
+        public async Task<ActionResult<CartDTO>> ApplyCoupon(CartDTO cartDTO)
+        {
+            var result = await _cartRepository.ApplyCuponAsync(cartDTO.CartHeader.UserId,
+                                                               cartDTO.CartHeader.CuponCode);
+
+            if (!result) return NotFound($"CartHeader not found for userId = {cartDTO.CartHeader.UserId}");
+
+            return Ok(result);
+        }
+
+        [HttpDelete("deletecoupon/{userId}")]
+        public async Task<ActionResult<CartDTO>> DeleteCoupon(string userId)
+        {
+            var result = await _cartRepository.DeleteCuponAsync(userId);
+
+            if (!result) return NotFound($"Discount Coupon not found for userId = {userId}");
+
+            return Ok(result);
+        }
     }
 }

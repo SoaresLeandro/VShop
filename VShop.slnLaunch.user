@@ -17,6 +17,10 @@
       {
         "Path": "Store.CartApi\\Store.CartApi.csproj",
         "Action": "Start"
+      },
+      {
+        "Path": "Store.DiscountApi\\Store.DiscountApi.csproj",
+        "Action": "Start"
       }
     ]
   }

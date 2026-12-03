@@ -12,6 +12,10 @@
     @if (Model.CartHeader is not null && Model.CartItems.Count() > 0)
     {
         <form method="post">
+            <hr />
+            <input asp-for="CartHeader.UserId" hidden=""/>
+            <input asp-for="CartHeader.Id" hidden=""/>
+            <input asp-for="CartItems" hidden=""/>
             <div class="row mt-4">
                 <ul class="list-group">
                     <li class="list-group-item">
@@ -50,14 +54,36 @@
                     </li>
                 </ul>
             </div>
-            <div class="row p-2 mt-2 bg-white">
+            
+            <div class="row">
+                <div class="col-6">
+                    @if (string.IsNullOrEmpty(Model.CartHeader.CuponCode))
+                    {
+                        <span style="font-weight: bold">Discount:</span>
+                        <input asp-for="CartHeader.CuponCode" />
+                        <button type="submit" asp-action="ApplyCoupon" class="btn btn-info" style="font-weight: bold">
+                            Apply
+                        </button>
+                    }
+                    else
+                    {
+                        <span style="font-weight: bold">Discount:</span>
+                        <input asp-for="CartHeader.CuponCode" disabled />
+                        <button type="submit" asp-action="DeleteCoupon" class="btn btn-danger style=" font-weight: bold"">
+                            Delete
+                        </button>
+                    }
+                    </div>
+            </div>
+
+                @* <div class="row p-2 mt-2 bg-white">
                 <div class="col-10" style="text-align: right;">
                     <p>Added items?</p>
                 </div>
                 <div class="col-2">
                     <button class="btn btn-outline-dark">Update cart</button>
                 </div>
-            </div>
+            </div> *@
             <div class="row mt-2 p-2 bg-white">
                 <div class="col-10" style="text-align: right">
                     Total @string.Format("{0:C}", Model.CartHeader.TotalAmount)

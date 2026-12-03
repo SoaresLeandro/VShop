@@ -9,7 +9,7 @@ public interface ICartService
     Task<CartViewModel> UpdateCartIdAsync(CartViewModel cartViewModel, string token);
     Task<bool> RemoveItemFromCartAsync(int cartId, string token);
 
-    Task<bool> ApplyCuponAsyn(CartViewModel cartViewModel, string cuponCode, string token);
+    Task<bool> ApplyCuponAsync(CartViewModel cartViewModel, string token);
     Task<bool> RemoveCuponAsync(string userId, string token);
     Task<bool> ClearCartAsync(string userId, string token);
 
