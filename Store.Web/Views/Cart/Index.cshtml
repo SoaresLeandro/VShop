@@ -75,21 +75,14 @@
                     }
                     </div>
             </div>
-
-                @* <div class="row p-2 mt-2 bg-white">
-                <div class="col-10" style="text-align: right;">
-                    <p>Added items?</p>
-                </div>
-                <div class="col-2">
-                    <button class="btn btn-outline-dark">Update cart</button>
-                </div>
-            </div> *@
             <div class="row mt-2 p-2 bg-white">
-                <div class="col-10" style="text-align: right">
+                <div class="col-10 text-black" style="text-align: right">
                     Total @string.Format("{0:C}", Model.CartHeader.TotalAmount)
                 </div>
                 <div class="col-2">
-                    <button class="btn btn-success btn-lg">Checkout</button>
+                    <a asp-action="Checkout" class="btn btn-primary form-control btn-lg" style="font-weight: bold">
+                        <span>Checkout</span>
+                    </a>
                 </div>
             </div>
         </form>

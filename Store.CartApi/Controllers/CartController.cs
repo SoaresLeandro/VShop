@@ -15,6 +15,19 @@ namespace Store.CartApi.Controllers
             _cartRepository = cartRepository;
         }
 
+        [HttpPost("checkout")]
+        public async Task<ActionResult<CheckoutHeaderDTO>> Checkout(CheckoutHeaderDTO checkoutHeaderDTO)
+        {
+            var cart = await _cartRepository.GetCartByUserIdAsync(checkoutHeaderDTO.UserId);
+
+            if (cart is null) return NotFound($"Cart Not Found for {checkoutHeaderDTO.UserId}");
+
+            checkoutHeaderDTO.CartItems = cart.CartItems;
+            checkoutHeaderDTO.DateTime = DateTime.UtcNow;
+
+            return Ok(checkoutHeaderDTO);
+        }
+
         [HttpGet("getcart/{userId}")]
         public async Task<ActionResult<CartDTO>> GetByUserId(string userId)
         {

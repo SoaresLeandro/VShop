@@ -18,6 +18,32 @@ namespace Store.Web.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> Checkout()
+        {
+            CartViewModel? cartViewModel = await GetCartByUser();
+
+            return View(cartViewModel);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Checkout(CartViewModel cartViewModel)
+        {
+            if(ModelState.IsValid)
+            {
+                var result = await _cartService.CheckoutAsync(cartViewModel.CartHeader, await GetAccessToken());
+
+                if (result is not null) return RedirectToAction(nameof(CheckoutCompleted));
+            }
+            return View(cartViewModel);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CheckoutCompleted()
+        {
+            return View();
+        }
+
+        [HttpGet]
         [Authorize]
         public async Task<IActionResult> Index()
         {

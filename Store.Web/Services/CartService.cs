@@ -12,6 +12,7 @@ public class CartService : ICartService
     private readonly JsonSerializerOptions? _jsonOptions;
     private const string apiEndpoint = "/api/cart";
     private CartViewModel cartViewModel = new CartViewModel();
+    private CartHeaderViewModel cartHeaderViewModel = new CartHeaderViewModel();
 
     public CartService(IHttpClientFactory httpClientFactory)
     {
@@ -126,11 +127,28 @@ public class CartService : ICartService
             return response.IsSuccessStatusCode;
     }
 
-    public Task<CartViewModel> CheckoutAsync(CartHeaderViewModel cartHeaderViewModel, string token)
+    public async Task<CartHeaderViewModel> CheckoutAsync(CartHeaderViewModel cartHeaderViewModel, string token)
     {
-        throw new NotImplementedException();
+        var client = _httpClientFactory.CreateClient("CartApi");
+        PutTokenInHeaderAuthorization(token, client);
+
+        using(var result = await client.PostAsJsonAsync($"{apiEndpoint}/checkout", cartHeaderViewModel))
+        {
+            if(result.IsSuccessStatusCode)
+            {
+                var response = await result.Content.ReadAsStreamAsync();
+
+                cartHeaderViewModel = await JsonSerializer.DeserializeAsync<CartHeaderViewModel>(response, _jsonOptions);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        return cartHeaderViewModel;
     }
 
     private static void PutTokenInHeaderAuthorization(string token, HttpClient client) =>
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);    
 }
